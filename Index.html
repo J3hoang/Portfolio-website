@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat with Jacob's AI Assistant | Jacob Hoang Portfolio</title>
+    <meta name="description" content="Interactive AI assistant showcasing Jacob Hoang's design experience, projects, and skills. Ask questions about his industrial design and digital product work.">
+    <meta name="author" content="Jacob Hoang">
+    <meta property="og:title" content="Chat with Jacob's AI Assistant">
+    <meta property="og:description" content="Learn about Jacob Hoang's design experience through an interactive AI chat interface">
+    <meta property="og:type" content="website">
+    <link rel="canonical" href="https://yourusername.github.io/ai-portfolio-chat/">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .chat-container {
+            width: 100%;
+            max-width: 800px;
+            height: 90vh;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 24px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .chat-header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+        
+        .chat-header p {
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #2ecc71;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message.user {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .message.assistant {
+            align-self: flex-start;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-bottom-left-radius: 5px;
+            position: relative;
+        }
+        
+        .message.assistant::before {
+            content: '🤖';
+            position: absolute;
+            left: -35px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+        }
+        
+        .suggested-questions {
+            padding: 15px 20px;
+            border-top: 1px solid #e9ecef;
+            background: #f8f9fa;
+        }
+        
+        .suggested-questions h3 {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .question-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .question-btn {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .question-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+        
+        .chat-input {
+            padding: 20px;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .input-field {
+            flex: 1;
+            padding: 12px 18px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+            font-size: 1rem;
+            transition: border-color 0.2s ease;
+        }
+        
+        .input-field:focus {
+            border-color: #667eea;
+        }
+        
+        .send-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: transform 0.2s ease;
+        }
+        
+        .send-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .typing-indicator {
+            align-self: flex-start;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 18px;
+            padding: 12px 18px;
+            display: none;
+        }
+        
+        .typing-dots {
+            display: inline-flex;
+            gap: 3px;
+        }
+        
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: #999;
+            border-radius: 50%;
+            animation: typing 1.5s infinite;
+        }
+        
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: scale(0.8); opacity: 0.5; }
+            30% { transform: scale(1.2); opacity: 1; }
+        }
+        
+        @media (max-width: 768px) {
+            .chat-container {
+                height: 95vh;
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+            
+            .message.assistant::before {
+                display: none;
+            }
+            
+            .question-buttons {
+                flex-direction: column;
+            }
+            
+            .question-btn {
+                text-align: left;
+                border-radius: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1><span class="status-dot"></span>Jacob's AI Assistant</h1>
+            <p>Ask me anything about Jacob's experience, skills, and projects!</p>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="message assistant">
+                Hi there! 👋 I'm Jacob's AI assistant. Jacob is a multidisciplinary Product Designer based in Toronto who loves bridging the gap between physical and digital experiences. With a background in Industrial Design and expertise in digital products, he's worked on everything from 3D CAD designs to pixel-perfect B2B SaaS platforms. He believes in human-centered design and loves the design process as much as the final outcome. What would you like to know about his journey?
+            </div>
+        </div>
+        
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+        
+        <div class="suggested-questions">
+            <h3>💡 Try asking:</h3>
+            <div class="question-buttons">
+                <button class="question-btn" onclick="askQuestion('What types of roles is Jacob interested in?')">What roles interest Jacob?</button>
+                <button class="question-btn" onclick="askQuestion('Tell me about Jacob\'s key projects')">Jacob's key projects</button>
+                <button class="question-btn" onclick="askQuestion('What is Jacob\'s design philosophy?')">Design philosophy</button>
+                <button class="question-btn" onclick="askQuestion('What makes Jacob unique as a designer?')">Why Jacob?</button>
+                <button class="question-btn" onclick="askQuestion('Tell me about Jacob\'s background')">Jacob's story</button>
+            </div>
+        </div>
+        
+        <div class="chat-input">
+            <input type="text" class="input-field" id="messageInput" placeholder="Ask me about Jacob's experience..." onkeypress="handleKeyPress(event)">
+            <button class="send-btn" id="sendBtn" onclick="sendMessage()">→</button>
+        </div>
+    </div>
+
+    <script>
+        // GitHub Pages optimizations
+        const isGitHubPages = window.location.hostname.includes('github.io');
+        
+        const responses = {
+            // Role and career interests
+            "roles|interest|position|job|career|looking|next": "Jacob's really excited about product design roles where he can use both his industrial design background and digital expertise! He's drawn to positions that let him work on the full product development cycle - from initial concept to final implementation. His dream role would be at a company that values bridging physical and digital experiences, maybe in tech, automotive, or consumer electronics. He loves solving complex user problems through thoughtful, human-centered design.",
+            
+            "target|company|type|industry": "Jacob's looking for innovative, design-forward companies that prioritize user-centered design and collaborative culture. He'd love to work at places like Apple, Tesla, IDEO, or Dyson - companies that really understand how design can create holistic experiences. He's particularly interested in teams that appreciate both the design process and the final outcome, just like he does!",
+            
+            // Projects and experience
+            "projects|work|experience|portfolio|examples": "Jacob has some really cool projects! At TuxMat, he's currently working on industrial design and 3D CAD for automotive accessories - getting back to his physical design roots. At Tenovos, he spent nearly 2 years redesigning core UI features for their SaaS Digital Asset Management platform, collaborating with cross-functional teams. One of his proudest achievements was at VTO Group, where his CRM redesign boosted productivity for 70+ sales agents. He also helped a local business completely redesign their e-commerce site to support their expansion into commercial printing.",
+            
+            "impact|results|success|metrics|numbers": "Jacob's VTO Group project is a perfect example of design creating real business impact! His CRM platform navigation redesign increased productivity for a 70+ agent sales team - the new structure made it so much easier for agents to track and finalize leads. At Action Screen Markham, his e-commerce redesign directly supported the owner's expansion goals. Jacob really believes that good design should create measurable value for both users and businesses.",
+            
+            "tuxmat|current|industrial": "Jacob's loving his current role at TuxMat! He's back to his industrial design roots, working on 3D CAD for automotive accessories. It's been great for him to apply all the digital design skills he's developed while working with physical products again. Being on-site in the Greater Toronto Area has been valuable for collaborating closely with the manufacturing team - he really appreciates that hands-on, collaborative process.",
+            
+            "tenovos|product|saas": "Jacob's time at Tenovos in New York was formative - nearly 2 years working remotely on their SaaS Digital Asset Management platform. He collaborated with project managers, developers, and designers to wireframe and prototype new features. This role really strengthened his UI design and information architecture skills, plus gave him valuable experience working with dev teams to implement designs. He learned so much about the digital product development process!",
+            
+            "vto|crm|productivity": "The VTO Group project is one Jacob's really proud of! He redesigned the UI navigation of their internal CRM platform for tracking and finalizing sales leads. The impact was incredible - the new design was so much more intuitive that platform usage increased and productivity jumped for their 70+ agent sales team. It's a perfect example of how thoughtful UX design can directly drive business results.",
+            
+            // Skills and capabilities - reflecting his philosophy
+            "skills|abilities|tools|software|expertise": "Jacob has this unique blend of industrial and digital design skills that's pretty rare! On the physical side: 3D CAD, product development, and prototyping. On the digital side: UI/UX design, wireframing, information architecture, and web design. But what makes him special is how he thinks about the design process - he sees digital products as just one moment in a user's greater workflow. He's all about creating holistic, human-centered solutions.",
+            
+            "process|approach|methodology|workflow": "Jacob's design process is really thoughtful - it starts with deeply understanding the problem and users. He's a big believer in early and frequent prototyping, whether that's sketching, wireframes, or physical mockups. What he loves most is the collaborative aspect - working with cross-functional teams throughout the process. His industrial design background taught him to think about constraints and feasibility early, which he applies to digital work too. He says he loves the design process as much as the final outcome!",
+            
+            "philosophy|mindset|approach|thinking": "Jacob has two key realizations that drive his design philosophy: First, he sees digital products as just one moment in a user's greater experience or workflow. Second, he's discovered he loves the design process just as much as the final outcome - and he's constantly reflecting on it. His goal is to bridge the gap between physical and digital experiences to create truly holistic, human-centered design solutions.",
+            
+            // Personal touch - incorporating his personality
+            "background|story|journey|path|ocad": "Jacob's journey is pretty cool! He started with Industrial Design at OCAD University in Toronto, then transitioned into digital products. What he loves is that even though the end results are different, the design process is basically the same - making business-valuable decisions, ensuring feasibility, and empathizing with user pain points. Each role has built on the previous one, and now he's excited about bridging physical and digital experiences.",
+            
+            "toronto|canada|based|location": "Jacob's based in Toronto, Canada - born and raised! He's got experience with both on-site and remote work. His current TuxMat role is on-site, which he enjoys for the close collaboration, but his Tenovos experience proved he's great at remote work too. Toronto's design scene is pretty vibrant, and he loves being part of it.",
+            
+            "personal|hobbies|interests|outside|basketball|swimming": "Outside of design, Jacob's pretty competitive! He loves playing basketball, working out, swimming, and apparently he's really good at beating his friends in ping pong 😄. When his creative juices are still flowing, you'll find him drawing and creating animations on his iPad or tinkering with his 3D printer. He's got that perfect balance of physical activity and creative expression.",
+            
+            "swimming|instructor|teaching|learning": "Here's something cool about Jacob - he spent 5 years as a swimming instructor! That experience really shaped his approach to design. He learned that when you're teaching or learning, there's always more than one way to do it. As someone who wasn't the greatest at academics, he discovered he learned best through visual content and then applying it in his own way. That teaching background definitely influences his storytelling approach to design.",
+            
+            "storytelling|educate|detail": "Jacob describes himself as detail-oriented and someone who loves to educate through storytelling. His background as a swimming instructor really influenced this - he learned that everyone learns differently, and visual storytelling can be incredibly powerful. This comes through in his design work, where he focuses on creating clear, intuitive experiences that guide users naturally through their workflows.",
+            
+            // Why hire Jacob - personalized to his voice
+            "hire|choose|unique|value|bring|offer": "What makes Jacob unique is his ability to bridge physical and digital design - that's pretty rare! He brings this holistic perspective where he sees digital products as part of a larger user experience. His proven track record of creating measurable business impact (like that 70+ agent productivity boost) shows he understands that good design drives real results. Plus, his collaborative nature and love for the design process itself makes him a joy to work with.",
+            
+            "fit|culture|team|collaboration": "Jacob thrives in collaborative environments - his teaching background really prepared him for this! He's worked effectively across different team structures, from startups to established companies, remote and on-site. His experience with cross-functional teams at places like Tenovos shows he can communicate design decisions clearly to different stakeholders. He genuinely believes the best design comes from understanding everyone's needs, not just users.",
+            
+            // Default responses with Jacob's personality
+            "hello|hi|hey|greetings": "Hey there! 👋 Thanks for checking out Jacob's portfolio. I'm excited to tell you about his journey from industrial design to digital products, and how he's working to bridge both worlds. What would you like to know about his experience?",
+            
+            "thanks|thank you": "You're so welcome! Jacob would love to connect and discuss more about his experience or potential opportunities. Is there anything specific about his projects or approach you'd like to dive deeper into?",
+            
+            "contact|reach|email|phone|connect": "Jacob would love to hear from you! You can reach out through his portfolio site at jacobhoang.com or through his social media accounts. He's always excited to discuss design opportunities and potential collaborations. Feel free to continue our conversation here too!"
+        };
+        
+        function findBestMatch(input) {
+            const lowercaseInput = input.toLowerCase();
+            
+            for (const [keywords, response] of Object.entries(responses)) {
+                const keywordList = keywords.split('|');
+                if (keywordList.some(keyword => lowercaseInput.includes(keyword))) {
+                    return response;
+                }
+            }
+            
+            return "That's a great question! While I don't have a specific response for that, I'd love to discuss it further. You could ask me about my experience at specific companies, my design process, the types of roles I'm interested in, or what makes me unique as a designer. Feel free to rephrase your question or try one of the suggested questions below!";
+        }
+        
+        function addMessage(content, isUser = false) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'assistant'}`;
+            messageDiv.textContent = content;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        function showTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            indicator.style.display = 'block';
+            const messagesContainer = document.getElementById('chatMessages');
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        
+        function hideTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            indicator.style.display = 'none';
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const sendBtn = document.getElementById('sendBtn');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            addMessage(message, true);
+            input.value = '';
+            sendBtn.disabled = true;
+            
+            showTypingIndicator();
+            
+            setTimeout(() => {
+                hideTypingIndicator();
+                const response = findBestMatch(message);
+                addMessage(response);
+                sendBtn.disabled = false;
+                input.focus();
+            }, 1000 + Math.random() * 1000);
+        }
+        
+        function askQuestion(question) {
+            document.getElementById('messageInput').value = question;
+            sendMessage();
+        }
+        
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+        
+        // Focus input on load
+        window.addEventListener('load', () => {
+            document.getElementById('messageInput').focus();
+        });
+    </script>
+</body>
+</html>
